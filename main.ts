@@ -27,15 +27,20 @@ I'd kept for you. Wrong number, he said.
 But thanks — I needed that today.
 `;
 
+// Remove every entry inside `dir` without deleting the dir itself,
+// so a fresh run never leaves stale files behind.
+function clearDirContents(dir: string): void {
+  for (const name of readdirSync(dir)) {
+    rmSync(join(dir, name), { recursive: true, force: true });
+  }
+}
+
 function main(): void {
   // Default output dir is the grader mount /output; an optional argv
   // override exists ONLY for local testing.
   const outDir = process.argv[2] ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  // Clear only the CONTENTS of the output dir, never the dir itself.
-  for (const name of readdirSync(outDir)) {
-    rmSync(join(outDir, name), { recursive: true, force: true });
-  }
+  clearDirContents(outDir);
   writeFileSync(join(outDir, "entry.txt"), POEM, "utf8");
 }
 
